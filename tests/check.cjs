@@ -72,4 +72,4 @@ async function check() {
     fs.rmdirSync(folder);
   }
 }
-check().catch(error=>{console.error(error.message);process.exitCode=1});
+check().catch(error=>{console.error(error);process.exitCode=1});

@@ -124,8 +124,8 @@ function updateProvider(){
   document.body.classList.toggle('offline',!ready&&!checking);
   $('modelName').textContent=ready?modelLabel(model.name):checking?'Checking Ollama…':p.online?'Select model':'Ollama offline';
   $('modelSize').textContent=modelSize(model);
-  $('localTitle').textContent=ready?'Local · Online':checking?'Connecting':p.online?'No model selected':'Local tools ready';
-  $('localDetail').textContent=ready?'Ollama is ready':checking?'Checking Ollama…':p.online?'Choose a local model':'Ollama is offline';
+  $('localTitle').textContent=ready?'Local · Online':checking?'Connecting':p.online&&p.models.length?'No model selected':'Local tools ready';
+  $('localDetail').textContent=ready?'Ollama is ready':checking?'Checking Ollama…':p.online?(p.models.length?'Choose a local model':'No chat models found'):'Ollama is offline';
   $('style').querySelector('span').textContent=state.settings.style;
   updateComposer();
 }
@@ -135,7 +135,10 @@ async function refresh(start=true){
   try{
     state.provider=await api.provider(start);
     if(state.provider.models.length&&!state.settings.model)state.settings=await api.settings({model:state.provider.models[0].name});
-  }finally{checking=false;updateProvider()}
+  }finally{
+    checking=false;updateProvider();
+    if(modal.open&&modal.classList.contains('setup')&&modal.querySelector('[data-waiting]'))chatSetup();
+  }
 }
 function models(target){
   const p=state.provider;
@@ -146,9 +149,39 @@ function models(target){
       await savePrefs({model:m.name});toast('Using '+modelLabel(m.name));input.focus();
     },state.settings.model===m.name));
   }
-  if(!p.models.length)nodes.push(el('div','explain',checking?'Checking for installed models…':p.online?'No local chat model found. Add one in Ollama, then refresh.':'Ollama is unavailable. You can still use all three local tools.'));
+  if(!p.models.length)nodes.push(el('div','explain',checking?'Checking for installed models…':p.online?'Ollama is running. Add a local chat model to begin.':'Ollama is offline. Your draft stays here while you connect.'));
+  nodes.push(button('option','Local chat setup',chatSetup,'circle-help'));
   nodes.push(el('hr'),button('option',p.online?'Refresh models':'Reconnect Ollama',async()=>{await refresh();toast(state.provider.online?'Local model list refreshed':'Open Ollama and try again.')},'refresh-cw'));
   popup(target,nodes,target===$('status')?'up':'down');
+}
+function chatSetup(){
+  show('Local chat setup','setup');
+  const p=state.provider;
+  const current=p.models.find(m=>m.name===state.settings.model);
+  const busy=checking? 'Checking Ollama…' : '';
+  config('1  ·  Ollama',busy || (p.online?'Connected on this PC at 127.0.0.1:11434.':
+    p.installed?'Ollama was found but did not respond. Open it and try again.':
+    'Open Ollama on this PC. If you need it, the Windows installer is at ollama.com/download/windows.'),
+    !p.online&&!p.installed&&!checking?button('secondary','Copy link',async event=>{
+      const button=event.currentTarget;
+      await api.copy('https://ollama.com/download/windows');button.textContent='Copied';
+    },'copy'):null);
+  config('2  ·  Local model',current?'Selected '+current.name+'. You can change it in the top bar.':
+    p.models.length?'Choose an installed model from the top bar.':
+    'In Ollama, download a chat model that fits your PC. Choose a local model. Cloud models are hidden here.');
+  config('3  ·  First message',current?'You’re ready. Try asking “What is 138 + 47?”':
+    'Once your model is ready, check the connection here and return to your draft.');
+  modal.append(el('p','desc','Without a model you can still clean lists, compare text, format JSON and find quotes in attached files.'));
+  const retry=button('primary',checking?'Checking…':'Check connection',async()=>{
+    retry.disabled=true;retry.textContent='Checking…';
+    retry.dataset.waiting='true';
+    await refresh();
+  },'refresh-cw');
+  if(checking){retry.disabled=true;retry.dataset.waiting='true'}
+  const finish=button('primary',current?'Back to chat':'Choose model',()=>{
+    dismiss();if(current)input.focus();else models($('modelBtn'));
+  });
+  footer(button('secondary','Local tools',tools,'blocks'),!checking&&p.models.length?finish:retry);
 }
 function preferences(){
   show('Settings');
@@ -160,6 +193,7 @@ function preferences(){
   config('Reply style','Applies to future answers.',style);
   config('Local inference',state.provider.online?'Ollama · 127.0.0.1:11434 · '+state.provider.models.length+' installed chat models':'Ollama is offline. Local tools still work.',
     button('secondary','Refresh',async()=>{await refresh();preferences()},'refresh-cw'));
+  if(!state.provider.models.length)config('Chat setup','Check what you need to start a local conversation.',button('secondary','Local chat setup',chatSetup,'circle-help'));
   config('Privacy','Saved chats, attached text and memories stay in a local SQLite file under %LOCALAPPDATA%\\Quillnory. Anyone with access to your Windows account can read it. Temporary chats skip this library and saved memories.');
   config('Desktop shortcut','Add an icon for this copy of Quillnory.',button('secondary','Create shortcut',async()=>{
     await api.shortcut();dismiss();toast('Quillnory is ready on your desktop.');

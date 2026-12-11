@@ -4,6 +4,8 @@ Extract the entire ZIP into a folder, then double-click Quillnory.exe inside it.
 
 Use Settings → Create shortcut to put Quillnory on the desktop.
 
+If you see Ollama offline or Select model, click that label and choose Local chat setup. Use Check connection after opening Ollama and downloading a local chat model. Your draft stays in the composer.
+
 Type a message and press Enter. Use Shift + Enter for a new line and Esc to stop. For AI replies, use Ollama with an installed local chat model. The model menu shows availability. Quillnory connects to 127.0.0.1 on port 11434 and can start the installed Windows engine. Clean a list, Compare text and Format JSON also work without a model.
 
 To teach a preference, type “Remember that I prefer a short checklist” and choose Save memory. Under Memory you can edit, disable, undo an edit or remove a preference. The editor shows the 350-character limit as you type or paste.

@@ -4,17 +4,18 @@ on:
   workflow_dispatch:
   push:
     branches: [main]
+  pull_request:
+    branches: [main]
 
 permissions:
   contents: read
 
 jobs:
   windows:
-    if: github.event_name == 'workflow_dispatch' || startsWith(github.event.head_commit.message, 'Release v')
     runs-on: windows-2025
     timeout-minutes: 15
-    permissions:
-      contents: write
+    outputs:
+      version: ${{ steps.package.outputs.version }}
     steps:
       - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # v6
         with:
@@ -23,25 +24,63 @@ jobs:
         with:
           node-version: '24'
           package-manager-cache: false
-      - run: npm ci
-      - run: npm test
-      - run: npm run build
+      - name: Install locked dependencies
+        run: npm ci
+      - name: Test the source
+        run: npm test
+      - name: Build portable Windows ZIP
+        run: npm run build
       - name: Verify archive and packaged desktop runtime
-        shell: pwsh
-        run: |
-          $archive = Get-Item dist/*-windows-x64.zip
-          $hash = (Get-FileHash -LiteralPath $archive.FullName -Algorithm SHA256).Hash
-          $expected = (Get-Content ($archive.FullName + '.sha256')).Split(' ')[0]
-          if ($hash -ne $expected) { throw 'Archive checksum mismatch' }
-          Expand-Archive -LiteralPath $archive.FullName -DestinationPath dist/check
-          $env:ELECTRON_RUN_AS_NODE = '1'
-          & .\dist\check\Quillnory\Quillnory.exe -e "const core=require('./dist/check/Quillnory/resources/app/core.cjs'); if (core.localModels([{name:'cloud'}]).length) process.exit(1); console.log('Packaged desktop runtime ready')"
-          if ($LASTEXITCODE -ne 0) { throw 'Packaged runtime check failed' }
-      - name: Publish the prerelease
-        env:
-          GH_TOKEN: ${{ github.token }}
+        run: npm run verify
+      - name: Prepare verified release files
+        id: package
+        if: github.ref == 'refs/heads/main' && (github.event_name == 'workflow_dispatch' || startsWith(github.event.head_commit.message, 'Release v'))
         shell: pwsh
         run: |
           $version = (Get-Content app/package.json -Raw | ConvertFrom-Json).version
-          $archive = Get-Item dist/*-windows-x64.zip
-          gh release create "v$version" $archive.FullName ($archive.FullName + '.sha256') --repo $env:GITHUB_REPOSITORY --target $env:GITHUB_SHA --prerelease --title "Quillnory $version for Windows" --notes-file docs/RELEASE.md
+          Copy-Item docs/RELEASE.md dist/
+          "version=$version" >> $env:GITHUB_OUTPUT
+      - name: Store verified package for release
+        if: steps.package.outputs.version != ''
+        uses: actions/upload-artifact@b7c566a772e6b6bfb58ed0dc250532a479d7789f # v6
+        with:
+          name: windows-x64
+          path: |
+            dist/*-windows-x64.zip
+            dist/*-windows-x64.zip.sha256
+            dist/RELEASE.md
+          compression-level: 0
+          retention-days: 1
+          if-no-files-found: error
+
+  publish:
+    needs: windows
+    if: github.ref == 'refs/heads/main' && needs.windows.outputs.version != ''
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    permissions:
+      contents: write
+    concurrency: quillnory-prerelease
+    steps:
+      - name: Retrieve the verified Windows build
+        uses: actions/download-artifact@37930b1c2abaa49bbe596cd826c3c89aef350131 # v7
+        with:
+          name: windows-x64
+      - name: Check transferred ZIP and publish once
+        env:
+          GH_TOKEN: ${{ github.token }}
+          GH_REPO: ${{ github.repository }}
+          VERSION: ${{ needs.windows.outputs.version }}
+        shell: bash
+        run: |
+          set -euo pipefail
+          [[ "$VERSION" =~ ^[0-9]+\.[0-9]+\.[0-9]+-beta\.[0-9]+$ ]]
+          archive="Quillnory-$VERSION-windows-x64.zip"
+          sha256sum --check "$archive.sha256"
+          if gh release view "v$VERSION" --json url > /dev/null 2>&1; then
+            echo "Release v$VERSION already exists. Keeping its original files."
+            exit 0
+          fi
+          gh release create "v$VERSION" "$archive" "$archive.sha256" \
+            --target "$GITHUB_SHA" --prerelease --title "Quillnory $VERSION for Windows" \
+            --notes-file RELEASE.md

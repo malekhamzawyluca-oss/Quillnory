@@ -13,7 +13,8 @@
     "start": "electron app",
     "test": "node tests/check.cjs",
     "prebuild": "npm run assets",
-    "build": "node scripts/build.cjs"
+    "build": "node scripts/build.cjs",
+    "verify": "node scripts/verify.cjs"
   },
   "devDependencies": {
     "@fontsource-variable/dm-sans": "5.2.5",

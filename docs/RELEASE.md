@@ -4,6 +4,7 @@ Quillnory’s first public Windows x64 beta.
 - Find exact lines in text files and PDFs, and add cited quotes to a draft.
 - Clean lists, compare text, format JSON and reuse prompt templates.
 - Chat with a local Ollama model, stream responses and stop a reply.
+- Open the model menu and choose **Local chat setup** to check your connection or find tools that work offline.
 
 **To run**, download the ZIP ending in **windows-x64.zip** and extract the entire folder. Open **Quillnory.exe**. Choose **Settings → Create shortcut** for a desktop icon. The desktop runtime is included. Install Ollama and a local model separately for AI replies.
 

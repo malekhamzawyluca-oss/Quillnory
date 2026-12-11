@@ -2,7 +2,9 @@
 
 A Windows assistant that remembers your preferred format, finds exact quotes in local documents, and chats with an Ollama model on your PC.
 
-[Windows downloads](https://github.com/malekhamzawyluca-oss/Quillnory/releases) · [Quick start](docs/QUICKSTART.txt) · [See the desktop](docs/window.png)
+**[Download for Windows x64](https://github.com/malekhamzawyluca-oss/Quillnory/releases/download/v0.1.0-beta.1/Quillnory-0.1.0-beta.1-windows-x64.zip)** · [Release notes and checksums](https://github.com/malekhamzawyluca-oss/Quillnory/releases) · [Quick start](docs/QUICKSTART.txt) · [See the desktop](docs/window.png)
+
+[![Windows beta](https://github.com/malekhamzawyluca-oss/Quillnory/actions/workflows/windows.yml/badge.svg?branch=main)](https://github.com/malekhamzawyluca-oss/Quillnory/actions/workflows/windows.yml)
 
 ![Saving a club-update format and using it again with different notes after reopening Quillnory](docs/walkthrough.gif)
 
@@ -39,7 +41,13 @@ npm test
 npm start
 ```
 
-With Ollama and a local model running, `npm test -- --model` also checks a live arithmetic reply. Close Quillnory and run `npm run build` for a portable ZIP and SHA-256 checksum in `dist`. Compare a download with its checksum using `Get-FileHash -Algorithm SHA256`.
+With Ollama and a local model running, `npm test -- --model` also checks a live arithmetic reply. Close Quillnory and run `npm run build` for a portable ZIP and SHA-256 checksum in `dist`. Run `npm run verify` to check the ZIP, compare the extracted app with the build inputs and run the offline tests inside the packaged runtime.
+
+To check a downloaded ZIP, open PowerShell in its folder and run the command below. Compare the result with the first 64 characters of the matching `.sha256` file on the release page. If they differ, discard the ZIP.
+
+```powershell
+Get-FileHash .\Quillnory-0.1.0-beta.1-windows-x64.zip -Algorithm SHA256
+```
 
 The desktop demo uses fictional club notes. To report a problem, include your Windows version and steps to reproduce it with sample content. Keep personal chats, files, account details and the SQLite database private.
 
