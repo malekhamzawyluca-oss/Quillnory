@@ -1,0 +1,15 @@
+QUILLNORY FOR WINDOWS
+
+Extract the entire ZIP into a folder, then double-click Quillnory.exe inside it. Keep the adjacent files together.
+
+Use Settings → Create shortcut to put Quillnory on the desktop.
+
+Type a message and press Enter. Use Shift + Enter for a new line and Esc to stop. For AI replies, use Ollama with an installed local chat model. The model menu shows availability. Quillnory connects to 127.0.0.1 on port 11434 and can start the installed Windows engine. Clean a list, Compare text and Format JSON also work without a model.
+
+To teach a preference, type “Remember that I prefer a short checklist” and choose Save memory. Under Memory you can edit, disable, undo an edit or remove a preference. The editor shows the 350-character limit as you type or paste.
+
+Each Windows user gets a separate library under %LOCALAPPDATA%\Quillnory. It stores saved chats, attached document text and memories in plaintext SQLite. Temporary chats skip saved history and memory. For questions about a file, verify important claims by opening the cited lines. PDFs need selectable text.
+
+Use Prompt library to fill in a starter or save a template with {{input}}. Insert draft lets you review it in the composer. Press Enter to send it to the model.
+
+To quote a passage, attach a file and choose Find. Select a line number for context, Copy quote for the clipboard, or Add to draft to keep writing. These controls work offline.

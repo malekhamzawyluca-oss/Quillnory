@@ -1,0 +1,8 @@
+{
+  "name": "quillnory",
+  "productName": "Quillnory",
+  "version": "0.1.0-beta.1",
+  "description": "Local conversations, saved preferences and desk tools",
+  "main": "main.cjs",
+  "license": "MIT"
+}

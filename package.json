@@ -1,0 +1,26 @@
+{
+  "name": "quillnory-desktop",
+  "version": "0.1.0-beta.1",
+  "private": true,
+  "license": "MIT",
+  "description": "A local-first personal assistant for Windows",
+  "engines": {
+    "node": ">=24.12.0"
+  },
+  "scripts": {
+    "assets": "node scripts/assets.cjs",
+    "prestart": "npm run assets",
+    "start": "electron app",
+    "test": "node tests/check.cjs",
+    "prebuild": "npm run assets",
+    "build": "node scripts/build.cjs"
+  },
+  "devDependencies": {
+    "@fontsource-variable/dm-sans": "5.2.5",
+    "electron": "45.2.3",
+    "lucide-static": "0.468.0",
+    "markdown-it": "14.3.3",
+    "pdfjs-dist": "5.4.624",
+    "resedit": "1.7.2"
+  }
+}

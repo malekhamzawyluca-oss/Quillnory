@@ -1,0 +1,47 @@
+name: Windows beta
+
+on:
+  workflow_dispatch:
+  push:
+    branches: [main]
+
+permissions:
+  contents: read
+
+jobs:
+  windows:
+    if: github.event_name == 'workflow_dispatch' || startsWith(github.event.head_commit.message, 'Release v')
+    runs-on: windows-2025
+    timeout-minutes: 15
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # v6
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@249970729cb0ef3589644e2896645e5dc5ba9c38 # v6
+        with:
+          node-version: '24'
+          package-manager-cache: false
+      - run: npm ci
+      - run: npm test
+      - run: npm run build
+      - name: Verify archive and packaged desktop runtime
+        shell: pwsh
+        run: |
+          $archive = Get-Item dist/*-windows-x64.zip
+          $hash = (Get-FileHash -LiteralPath $archive.FullName -Algorithm SHA256).Hash
+          $expected = (Get-Content ($archive.FullName + '.sha256')).Split(' ')[0]
+          if ($hash -ne $expected) { throw 'Archive checksum mismatch' }
+          Expand-Archive -LiteralPath $archive.FullName -DestinationPath dist/check
+          $env:ELECTRON_RUN_AS_NODE = '1'
+          & .\dist\check\Quillnory\Quillnory.exe -e "const core=require('./dist/check/Quillnory/resources/app/core.cjs'); if (core.localModels([{name:'cloud'}]).length) process.exit(1); console.log('Packaged desktop runtime ready')"
+          if ($LASTEXITCODE -ne 0) { throw 'Packaged runtime check failed' }
+      - name: Publish the prerelease
+        env:
+          GH_TOKEN: ${{ github.token }}
+        shell: pwsh
+        run: |
+          $version = (Get-Content app/package.json -Raw | ConvertFrom-Json).version
+          $archive = Get-Item dist/*-windows-x64.zip
+          gh release create "v$version" $archive.FullName ($archive.FullName + '.sha256') --repo $env:GITHUB_REPOSITORY --target $env:GITHUB_SHA --prerelease --title "Quillnory $version for Windows" --notes-file docs/RELEASE.md

@@ -1,0 +1,86 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'self'; script-src 'self'; worker-src 'self' blob:; img-src 'self' data:; font-src 'self'; connect-src 'self'; frame-src 'none'; object-src 'none'; base-uri 'none'; form-action 'none'">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <title>Quillnory</title>
+  <link rel="icon" href="assets/mark.svg">
+  <link rel="stylesheet" href="quillnory.css">
+  <script defer src="assets/icons.js"></script>
+  <script defer src="assets/markdown.js"></script>
+  <script defer src="art.js"></script>
+  <script defer src="quillnory.js"></script>
+  <script defer src="document-search.js"></script>
+  <script defer src="source.js"></script>
+  <script defer src="chat.js"></script>
+  <script defer src="prompts.js"></script>
+</head>
+<body>
+<div id="app">
+  <aside id="side">
+    <div class="brand drag"><img src="assets/mark.svg" alt="">Quillnory<button class="icon" id="collapse" data-i="panel-left" title="Hide sidebar (Ctrl+B)"></button></div>
+    <nav>
+      <button id="new" class="nav new"><i data-i="plus"></i>New chat<kbd>Ctrl N</kbd></button>
+      <button id="search" class="nav"><i data-i="search"></i>Search chats<kbd>Ctrl K</kbd></button>
+      <button id="tools" class="nav"><i data-i="blocks"></i>Local tools</button>
+      <button id="promptLibrary" class="nav"><i data-i="book-marked"></i>Prompt library</button>
+      <button id="memories" class="nav"><i data-i="layers"></i>Memory<span id="ruleCount"></span></button>
+    </nav>
+    <div class="sectionhead">Recent chats</div>
+    <div id="history" class="scroll"></div>
+    <div class="sidefoot">
+      <button id="settings" class="nav"><i data-i="settings-2"></i>Settings</button>
+      <button id="status" class="nav"><span class="device"><i data-i="monitor"></i><b class="dot"></b></span>
+        <span class="vstack"><strong id="localTitle">Connecting</strong><small id="localDetail">Checking Ollama…</small></span><i data-i="chevron-right"></i>
+      </button>
+    </div>
+  </aside>
+  <main>
+    <header class="drag">
+      <button id="expand" class="icon" data-i="panel-left" title="Show sidebar (Ctrl+B)"></button>
+      <button id="modelBtn" class="chip"><b class="dot"></b><span id="modelName">Local model</span><span id="modelSize"></span><i data-i="chevron-down"></i></button>
+      <div class="spacer"></div>
+      <button id="temporary" class="chip" title="Start a temporary chat"><i data-i="message-circle-dashed"></i><span>Temporary</span></button>
+      <button id="chatMenu" class="icon" data-i="ellipsis" title="Chat options" hidden></button>
+      <div class="windowbar">
+        <button id="min" class="win" title="Minimize" data-i="minus"></button><button id="max" class="win" title="Maximize" data-i="square"></button><button id="close" class="win" title="Close" data-i="x"></button>
+      </div>
+    </header>
+    <section id="view" class="home">
+      <div id="hero">
+        <div class="emblem"><canvas id="silk" width="980" height="620"></canvas></div>
+        <h1>What’s on your mind?</h1>
+        <p id="intro">Ask a question, explore a file, or try a local tool.</p>
+      </div>
+      <div id="conversation" class="scroll" hidden><div id="messages" class="measure"></div></div>
+      <div id="dock" class="measure">
+        <button id="jump" class="icon" data-i="arrow-down" title="Jump to latest" hidden></button>
+        <div id="composer">
+          <div id="attachment" hidden></div>
+          <textarea id="prompt" aria-label="Message Quillnory" rows="2" placeholder="Ask Quillnory anything…" maxlength="50000" spellcheck="false"></textarea>
+          <div id="inputBar">
+            <button id="attach" class="icon" data-i="paperclip" title="Attach a PDF, text or code file"></button>
+            <button id="quickTools" class="icon" data-i="blocks" title="Local tools"></button>
+            <div class="sep"></div>
+            <button id="style" class="chip"><i data-i="sliders-horizontal"></i><span>Balanced</span><i data-i="chevron-down"></i></button>
+            <div class="spacer"></div>
+            <button id="useMemory" class="chip" hidden></button>
+            <button id="send" title="Send (Enter)" data-i="arrow-up"></button>
+          </div>
+        </div>
+        <div id="suggestions">
+          <button id="study" class="idea"><span class="badge sky" data-i="file-text"></span><span>Study a file</span><i data-i="arrow-up-right"></i></button>
+          <button id="cleanList" class="idea"><span class="badge mint" data-i="list-checks"></span><span>Clean a list</span><i data-i="arrow-up-right"></i></button>
+          <button id="code" class="idea"><span class="badge lilac" data-i="code-xml"></span><span>Review code</span><i data-i="arrow-up-right"></i></button>
+        </div>
+      </div>
+      <div id="footnote"><i data-i="shield-check"></i><span>Runs locally on this PC</span></div>
+    </section>
+  </main>
+</div>
+<dialog id="modal" class="scroll" aria-labelledby="dialogTitle"></dialog>
+<div id="popover" class="scroll" hidden></div>
+<div id="toast" role="status" aria-live="polite" hidden></div>
+<input type="file" id="file" accept=".pdf,.txt,.md,.csv,.tsv,.log,.py,.js,.jsx,.ts,.tsx,.rs,.go,.java,.cpp,.cs,.c,.h,.json,.css,.html,.lua,.luau,.xml,.yaml,.yml,.sql,.toml" hidden>
+</body></html>
