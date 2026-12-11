@@ -45,4 +45,5 @@ The desktop demo uses fictional club notes. To report a problem, include your Wi
 
 ## License and acknowledgments
 
-Quillnory's source is under the [MIT license](LICENSE). The local model discovery and launch logic adapts an earlier [MIT-licensed Windows project](licenses/Kairo-MIT.txt). The portable distribution includes the Electron license and Chromium notices alongside the executable. Additional dependency, font and icon notices are in `resources/app/NOTICES.txt`. Ollama and model weights are separate downloads governed by their respective licenses.
+Quillnory's source is under the [MIT license](LICENSE). The local model discovery and launch logic adapts an earlier [MIT-licensed Windows project](licenses/Kairo-MIT.txt). The portable distribution includes the Electron license and Chromium notices alongside the executable. Additional dependency, font and icon notices are in `resources/app/NOTICES.txt`. Ollama and model weights are separate downloads governed by their respective licenses
+this is hopefully hermes agent killer
