@@ -56,6 +56,7 @@ async function check() {
     assert.match(reference.messages.at(-1).content,/\[L2\][^\n]*budget is 84/);
     assert.equal(reference.partial,true);
     console.log('PASS  Literal document search, Unicode words, case, repeats and long lines');
+    await require('./features.cjs')();
     if (process.argv.includes('--model')) {
       const engine = await provider(false);
       assert.ok(engine.models.length,'Open Quillnory and select an installed model before the live test.');

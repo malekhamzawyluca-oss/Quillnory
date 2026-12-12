@@ -4,7 +4,7 @@ const api=window.quillnory;
 const md=window.markdownit({html:false,linkify:false,breaks:true,typographer:false,maxNesting:20});
 md.disable(['link','image','autolink']);
 const systemTheme=matchMedia('(prefers-color-scheme: dark)');
-const state={chat:null,temporary:false,busy:false,reading:false,file:null,rules:[],recent:[],settings:{},provider:{models:[]},matched:[],version:''};
+const state={reasoning:false,chat:null,temporary:false,busy:false,reading:false,files:[],rules:[],recent:[],settings:{},provider:{models:[]},matched:[],version:''};
 const modal=$('modal'), pop=$('popover'), input=$('prompt'), scroller=$('conversation');
 let timer,waiting,scrollLock=false,matchSequence=0,anchor,checking=false;
 function el(tag,cls='',text){
@@ -59,8 +59,8 @@ function popup(target,nodes,placement='down'){
   let x=r.left,y=placement==='up'?r.top-h-7:r.bottom+7;
   if(placement==='right')x=r.right-w;
   if(y+h>innerHeight-10)y=r.top-h-7;
-  pop.style.left=Math.min(Math.max(10,x),innerWidth-w-10)+'px';
-  pop.style.top=Math.min(Math.max(10,y),innerHeight-h-10)+'px';
+  pop.style.left=Math.max(10,Math.min(x,innerWidth-w-10))+'px';
+  pop.style.top=Math.max(10,Math.min(y,innerHeight-h-10))+'px';
 }
 document.addEventListener('pointerdown',e=>{if(!pop.hidden&&!pop.contains(e.target)&&!anchor?.contains(e.target))hideMenu()});
 pop.addEventListener('click',e=>{if(e.target.closest('button'))hideMenu()});
@@ -107,7 +107,10 @@ function confirmAction(title,copy,label,action){
 }
 function modelLabel(name){
   const preset=state.provider.models.find(m=>m.name===name)?.parent;
-  if(preset&&preset!==name)return modelLabel(preset)+' · Preset';
+  if(preset&&preset!==name)return readableModel(preset)+' · Preset';
+  return readableModel(name);
+}
+function readableModel(name){
   return ({'qwen3.5:9b':'Qwen 3.5','llama3.2:3b':'Llama 3.2'})[name]||name?.replace(/:latest$/,'')||'Select model';
 }
 function modelSize(model){return model?.size?.replace('.0B','B')||''}
@@ -127,6 +130,8 @@ function updateProvider(){
   $('localTitle').textContent=ready?'Local · Online':checking?'Connecting':p.online&&p.models.length?'No model selected':'Local tools ready';
   $('localDetail').textContent=ready?'Ollama is ready':checking?'Checking Ollama…':p.online?(p.models.length?'Choose a local model':'No chat models found'):'Ollama is offline';
   $('style').querySelector('span').textContent=state.settings.style;
+  $('reason').hidden=!model?.thinking;
+  if(!model?.thinking)state.reasoning=false;
   updateComposer();
 }
 async function refresh(start=true){
@@ -196,12 +201,13 @@ function preferences(){
   if(!state.provider.models.length)config('Chat setup','Check what you need to start a local conversation.',button('secondary','Local chat setup',chatSetup,'circle-help'));
   config('Privacy','Saved chats, attached text and memories stay in a local SQLite file under %LOCALAPPDATA%\\Quillnory. Anyone with access to your Windows account can read it. Temporary chats skip this library and saved memories.');
   config('Desktop shortcut','Add an icon for this copy of Quillnory.',button('secondary','Create shortcut',async()=>{
-    await api.shortcut();dismiss();toast('Quillnory is ready on your desktop.');
+    if(await api.shortcut()){dismiss();toast('Quillnory is ready on your desktop.')}
   }));
-  config('Keyboard shortcuts','Ctrl + N  New chat     ·     Ctrl + K  Search     ·     Ctrl + B  Sidebar     ·     Ctrl + M  Memory     ·     Shift + Enter  New line     ·     Esc  Stop or close');
+  config('Keyboard shortcuts','Ctrl + /  Quick actions     ·     Ctrl + J  Routines     ·     Ctrl + N  New chat     ·     Ctrl + K  Search     ·     Ctrl + B  Sidebar     ·     Ctrl + M  Memory     ·     Shift + Enter  New line     ·     Esc  Stop or close');
   modal.append(el('p','desc','Quillnory '+state.version+'  ·  No cloud fallback. Responses can contain mistakes.'));
 }
 function history(){
+  renderResume();
   const list=$('history');list.replaceChildren();
   if(!state.recent.length)list.append(el('div','emptyHistory','Your conversations will appear here.'));
   for(const item of state.recent){
@@ -216,18 +222,41 @@ function free(){
   if(state.reading){toast('The document is still opening.');return false}
   return true;
 }
-function newChat(temp=false){
+// Unsent drafts live only in this window and are never copied to SQLite.
+const drafts=new Map();
+function keepDraft(){
+  if(state.temporary)return;
+  const id=state.chat?.id||'';
+  const sent=Evidence.filesOf(state.chat?.turns.at(-1));
+  const changed=state.files.length!==sent.length||state.files.some((file,i)=>
+    file.text!==sent[i]?.text||file.name!==sent[i]?.name);
+  if(input.value||changed)drafts.set(id,{text:input.value,files:state.files.slice()});
+  else drafts.delete(id);
+}
+function confirmLeavingTemporary(next){
+  if(!state.temporary||(!state.chat&&!state.files.length&&!input.value))return false;
+  confirmAction('Leave temporary chat?','This conversation and its unsent draft will disappear.','Leave chat',next);
+  return true;
+}
+function newChat(temp=false,force=false){
   if(!free())return;
+  if(!force&&confirmLeavingTemporary(()=>newChat(temp,true)))return;
+  if(!force)keepDraft();
   dismiss();
   if(state.temporary)api.forgetTemporary();
-  state.chat=null;state.temporary=temp;state.file=null;input.value='';paint();input.focus();
+  state.chat=null;state.temporary=temp;state.reasoning=false;state.files=[];input.value='';paint();input.focus();
 }
-async function openChat(id){
+async function openChat(id,turnId,force=false){
   if(!free())return;
+  if(!force&&confirmLeavingTemporary(()=>openChat(id,turnId,true)))return;
+  keepDraft();
   dismiss();if(state.temporary)await api.forgetTemporary();
-  state.chat=await api.load(id);state.temporary=false;input.value='';
-  state.file=state.chat.turns.at(-1)?.file||null;
+  state.chat=await api.load(id);state.temporary=false;state.reasoning=false;
+  const prior=drafts.get(id);
+  input.value=prior?.text||'';
+  state.files=prior?.files.slice()||Evidence.filesOf(state.chat.turns.at(-1)).slice();
   paint();input.focus();
+  if(turnId)focusTurn(turnId);
 }
 function chatOptions(item,target){
   const nodes=[
@@ -236,7 +265,7 @@ function chatOptions(item,target){
       show('Rename chat');const name=textBox('rename',item.title);name.maxLength=85;
       const save=async()=>{
         if(!name.value.trim())return report('Give this chat a name.');
-        state.recent=await api.rename(item.id,name.value);
+        Object.assign(state,await api.rename(item.id,name.value));
         if(item.id===state.chat?.id)state.chat.title=name.value.trim();
         history();dismiss();
       };
@@ -248,8 +277,9 @@ function chatOptions(item,target){
     button('option danger','Delete chat',()=>{
       if(!free())return;
       confirmAction('Delete this chat?','“'+item.title+'” and its saved attachments will be removed. Memories are managed separately.','Delete chat',async()=>{
-        state.recent=await api.remove(item.id);
-        if(state.chat?.id===item.id)newChat();else history();
+        Object.assign(state,await api.remove(item.id));
+        drafts.delete(item.id);
+        if(state.chat?.id===item.id)newChat(false,true);else history();
       });
     },'trash-2')
   ];
@@ -341,7 +371,7 @@ function editRule(rule={},fromInput=false,turn){
     dismiss();input.focus();
     if(retry){
       if(!(await api.match(turn.prompt)).includes(state.rules[0].id))return toast('Saved. This topic does not match the original message.');
-      await run({prompt:turn.prompt,file:turn.file});return;
+      await run({prompt:turn.prompt,files:Evidence.filesOf(turn),routine:turn.routine,retryOf:turn.id});return;
     }
     toast(rule.id?'Memory updated. You can undo this edit.':'Saved to memory.');
   };
@@ -356,18 +386,22 @@ function tools(){
   for(const [key,name,desc,icon,color] of [
     ['list','Clean a list','Trim, sort and remove duplicates.','list-checks','mint'],
     ['diff','Compare text','See exactly which lines changed.','columns-2','sky'],
-    ['json','Format JSON','Check syntax and indent your data.','braces','lilac']
+    ['json','Format JSON','Check syntax and indent your data.','braces','lilac'],
+    ['calc','Calculator','Calculate with decimals, fractions and powers.','calculator','sky'],
+    ['marked','Find marked tasks','Turn TODO lines and checkboxes into a checklist.','clipboard-check','mint'],
+    ['pairs','Import study cards','Practice question and answer pairs.','book-copy','sky']
   ]){
-    const row=option(name,desc,null,()=>toolForm(key));
+    const row=option(name,desc,null,()=>starters[key]?openRoutine(starters[key]):toolForm(key));
     row.prepend(ico(icon,'badge '+color));row.append(ico('chevron-right'));grid.append(row);
   }
   modal.append(grid);
 }
 function toolForm(key,prior){
   if(!free())return;
+  if(key==='calc')return calculatorDialog(prior?.prompt||'');
   show(({list:'Clean a list',diff:'Compare text',json:'Format JSON'})[key],'wide',tools);
   const wrap=el('div','split'),a=el('div'),b=el('div');
-  const first=textBox('toolInput',prior?.prompt||'',true,key==='list'?'Pear\napple\nPear\nMango':key==='diff'?'Original text…':'{"name":"Quillnory","local":true}');
+  const first=textBox('toolInput',prior?.prompt??input.value??'',true,key==='list'?'Pear\napple\nPear\nMango':key==='diff'?'Original text…':'{"name":"Quillnory","local":true}');
   const second=textBox('toolOther',prior?.other||'',true,'Updated text…');
   first.maxLength=50000;second.maxLength=50000;
   first.rows=second.rows=key==='list'?7:10;
@@ -383,13 +417,13 @@ function toolForm(key,prior){
     const choices=el('div','split'),col1=el('div'),col2=el('div');
     field(col1,'Sort',order);field(col2,'Output',format);choices.append(col1,col2);
     const check=el('label','checkrow');check.append(dedupe,'Remove duplicates, ignoring case');
-    modal.append(choices,check,el('p','desc','Quillnory remembers these list settings on this PC.'));
+    modal.append(choices,check,el('p','desc',state.temporary?'List settings apply to this run only.':'Quillnory remembers these list settings on this PC.'));
   }
   const go=async()=>{
     if(!first.value.trim())return report('Paste some text to get started.');
     if(key==='diff'&&[first,second].some(n=>n.value.split('\n').length>1000))return report('Compare up to 1,000 lines per side.');
-    if(key==='list')await savePrefs({list:{order:order.value,format:format.value,dedupe:dedupe.checked}});
-    dismiss();await run({tool:key,prompt:first.value,other:second.value});
+    if(key==='list'&&!state.temporary)await savePrefs({list:{order:order.value,format:format.value,dedupe:dedupe.checked}});
+    dismiss();await run({tool:key,prompt:first.value,other:second.value,list:{order:order.value,format:format.value,dedupe:dedupe.checked}});
   };
   footer(button('secondary','Cancel',dismiss),button('primary',key==='list'?'Clean list':key==='diff'?'Compare':'Format JSON',go,'arrow-right'));
   first.focus();

@@ -40,11 +40,31 @@ try {
   const test = path.join(resources, 'tests', 'check.cjs');
   fs.mkdirSync(path.dirname(test));
   fs.copyFileSync(path.join(root, 'tests', 'check.cjs'), test);
+  fs.copyFileSync(path.join(root, 'tests', 'features.cjs'), path.join(resources,'tests','features.cjs'));
   execFileSync(exe, [test], {
     cwd: bundle, stdio: 'inherit', windowsHide: true, timeout: 60000,
     env: {...process.env, ELECTRON_RUN_AS_NODE: '1'}
   });
   console.log('PASS  Packaged desktop runtime exited successfully');
+  // The ZIP stays unmodified. Run a UI smoke test only in this extracted copy.
+  const report = path.join(temp, 'desktop-result.txt');
+  const profile = path.join(temp, 'profile');
+  fs.mkdirSync(profile);
+  const pkg = path.join(app, 'package.json');
+  const info = JSON.parse(fs.readFileSync(pkg,'utf8'));
+  assert.equal(info.main, 'main.cjs');
+  fs.copyFileSync(path.join(root,'tests','desktop.cjs'), path.join(app,'desktop.cjs'));
+  fs.writeFileSync(pkg, JSON.stringify({...info,main:'desktop.cjs'}));
+  const env = {...process.env, QUILLNORY_DATA_DIR: profile, QUILLNORY_TEST_REPORT: report,
+    APPDATA:profile,LOCALAPPDATA:profile};
+  delete env.ELECTRON_RUN_AS_NODE;
+  try{
+    execFileSync(exe, [], {cwd:bundle,stdio:'inherit',windowsHide:true,timeout:55000,env});
+  } finally {
+    assert.ok(fs.existsSync(report), 'The packaged window did not report a result.');
+    assert.equal(fs.readFileSync(report,'utf8'),'PASS');
+  }
+  console.log('PASS  Isolated Windows UI, task progress, source quote, calculator, quick actions and temporary history');
 } finally {
   fs.rmSync(temp, {recursive: true, force: true, maxRetries: 3});
 }

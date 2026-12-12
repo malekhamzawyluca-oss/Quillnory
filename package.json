@@ -1,6 +1,6 @@
 {
   "name": "quillnory-desktop",
-  "version": "0.1.0-beta.1",
+  "version": "0.2.0-beta.1",
   "private": true,
   "license": "MIT",
   "description": "A local-first personal assistant for Windows",
@@ -18,7 +18,7 @@
   },
   "devDependencies": {
     "@fontsource-variable/dm-sans": "5.2.5",
-    "electron": "45.2.3",
+    "electron": "45.7.0",
     "lucide-static": "0.468.0",
     "markdown-it": "14.3.3",
     "pdfjs-dist": "5.4.624",

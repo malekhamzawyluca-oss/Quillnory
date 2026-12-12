@@ -1,17 +1,35 @@
-QUILLNORY FOR WINDOWS
+QUILLNORY FOR WINDOWS x64  ·  0.2.0-beta.1
 
-Extract the entire ZIP into a folder, then double-click Quillnory.exe inside it. Keep the adjacent files together.
+1. Extract the entire Windows ZIP into a new folder. Keep the files together. Close older copies before opening Quillnory.exe. This beta is unsigned.
+2. Choose Settings → Create shortcut. If you already made a Quillnory shortcut, you can choose whether to point it to the new copy.
+3. Press Ctrl + / for quick actions, Ctrl + J for routines or Ctrl + K to find a saved chat.
 
-Use Settings → Create shortcut to put Quillnory on the desktop.
+TRY THIS WITHOUT A MODEL
 
-If you see Ollama offline or Select model, click that label and choose Local chat setup. Use Check connection after opening Ollama and downloading a local chat model. Your draft stays in the composer.
+Choose Routines → Find marked tasks → Try example → Find tasks. Check a task, click a line number, then open New chat. Resume the list from the home screen. The Lists & cards view also shows completed work.
 
-Type a message and press Enter. Use Shift + Enter for a new line and Esc to stop. For AI replies, use Ollama with an installed local chat model. The model menu shows availability. Quillnory connects to 127.0.0.1 on port 11434 and can start the installed Windows engine. Clean a list, Compare text and Format JSON also work without a model.
+For study cards, choose Local tools → Import study cards. Paste one pair per line with a tab or :: between question and answer. Choose Practice, reveal an answer, then mark it Got it or Review again.
 
-To teach a preference, type “Remember that I prefer a short checklist” and choose Save memory. Under Memory you can edit, disable, undo an edit or remove a preference. The editor shows the 350-character limit as you type or paste.
+Try =0.1+0.2 in the message box for an exact calculation. Clean a list, Compare text and Format JSON also work offline.
 
-Each Windows user gets a separate library under %LOCALAPPDATA%\Quillnory. It stores saved chats, attached document text and memories in plaintext SQLite. Temporary chats skip saved history and memory. For questions about a file, verify important claims by opening the cited lines. PDFs need selectable text.
+CHAT WITH A LOCAL MODEL
 
-Use Prompt library to fill in a starter or save a template with {{input}}. Insert draft lets you review it in the composer. Press Enter to send it to the model.
+Install Ollama and download a local chat model separately. Open the model menu → Local chat setup → Check connection. Quillnory connects to 127.0.0.1 on port 11434. It can start an existing Ollama installation. There is no paid fallback or account login.
 
-To quote a passage, attach a file and choose Find. Select a line number for context, Copy quote for the clipboard, or Add to draft to keep writing. These controls work offline.
+Press Enter to send, Shift + Enter for a new line or Esc to stop. Models with thinking support can use Think for slower replies to difficult questions. Think again retries one prompt.
+
+TEACH AND REUSE
+
+In a regular chat, type “Correction for club update: Give two short lines, starting with Done and Next.” Review the text and choose Save memory. Ask for a club update in a new chat. Use Memory to inspect, edit, disable, undo or remove the preference.
+
+Routines can create an action list, study cards or a brief from notes and attached files. Save routine keeps the format and instructions for next time. Use again starts with blank inputs. Select a line number to read the original passage. Copy with quotes previews the text and file names before copying.
+
+WORK WITH FILES
+
+Drop up to six text, code or selectable-text PDF files into chat. Find searches the full local copies. Attach two files to compare lines. When a document is long, AI uses selected excerpts. A matching quote shows the source text. Always check that the answer follows from it.
+
+PRIVACY
+
+Saved chats, file text, preferences and progress live in unencrypted SQLite under %LOCALAPPDATA%\Quillnory. Your Windows account can read this data. Temporary chats skip saved history and memory. Drafts stay in the open window. Never paste passwords or private keys.
+
+https://github.com/malekhamzawyluca-oss/Quillnory

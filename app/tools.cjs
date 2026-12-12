@@ -44,12 +44,13 @@ function format(input){
     return {answer:out,note:'Valid JSON · two-space indent'};
   }catch(e){return {answer:e.message,note:'Check your JSON',invalid:true}}
 }
-const names={list:'Clean a list',diff:'Compare text',json:'Format JSON'};
+const {calculate}=require('./calculator.js');
+const names={calc:'Calculator',list:'Clean a list',diff:'Compare text',json:'Format JSON'};
 function transform(tool,input,other,prefs) {
   if(!Object.hasOwn(names,tool)) throw Error('Choose a local tool.');
   if(typeof input!=='string'||!input.trim()||typeof other!=='string')throw Error('Paste some text first.');
   if(input.length>50000||other.length>50000)throw Error('Use up to 50,000 characters per input.');
-  const result=tool==='list'?tidy(input,prefs):tool==='diff'?compare(input,other):format(input);
+  const result=tool==='calc'?calculate(input):tool==='list'?tidy(input,prefs):tool==='diff'?compare(input,other):format(input);
   return {...result,name:names[tool],tool};
 }
 module.exports={transform,names};

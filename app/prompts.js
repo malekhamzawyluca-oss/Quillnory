@@ -1,6 +1,7 @@
 'use strict';
 
 const starterPrompts = [
+  {name:'Review code',body:'Review the following code for bugs. Explain the most important fix and show a corrected snippet.\n\n{{input}}'},
   {name:'Shorten a draft', body:'Make this shorter while keeping the meaning and the writer’s voice. Return only the revised text.\n\n{{input}}'},
   {name:'Quiz me on a topic', body:'Ask me one practice question about {{input}}. Wait for my response before explaining the answer.'},
   {name:'Draft GitHub release notes', body:'Use only the changes and test results below. Write concise Markdown release notes with headings for Changes, Tests, and Known limits. Mark missing information as unspecified. Leave out private details.\n\n{{input}}'}

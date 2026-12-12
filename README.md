@@ -1,57 +1,77 @@
 # Quillnory
 
-A Windows assistant that remembers your preferred format, finds exact quotes in local documents, and chats with an Ollama model on your PC.
+A Windows assistant that turns your files into checklists, study cards and short briefs. Click a line number to read the original passage. Close the app and pick up where you left off.
 
-**[Download for Windows x64](https://github.com/malekhamzawyluca-oss/Quillnory/releases/download/v0.1.0-beta.1/Quillnory-0.1.0-beta.1-windows-x64.zip)** · [Release notes and checksums](https://github.com/malekhamzawyluca-oss/Quillnory/releases) · [Quick start](docs/QUICKSTART.txt) · [See the desktop](docs/window.png)
+**[Download Quillnory for Windows x64](https://github.com/malekhamzawyluca-oss/Quillnory/releases/download/v0.2.0-beta.1/Quillnory-0.2.0-beta.1-windows-x64.zip)** · [Release notes and SHA-256](https://github.com/malekhamzawyluca-oss/Quillnory/releases/tag/v0.2.0-beta.1) · [Quick start](docs/QUICKSTART.txt) · [Desktop preview](docs/window.png)
 
 [![Windows beta](https://github.com/malekhamzawyluca-oss/Quillnory/actions/workflows/windows.yml/badge.svg?branch=main)](https://github.com/malekhamzawyluca-oss/Quillnory/actions/workflows/windows.yml)
 
-![Saving a club-update format and using it again with different notes after reopening Quillnory](docs/walkthrough.gif)
+![A checklist built from two science fair documents. Each task opens the line it came from.](docs/checklist.png)
 
-## Try it
+## Try it in a minute
 
-1. Download the Windows x64 ZIP from **Releases**, extract the entire folder, and open **Quillnory.exe**. The beta executable is unsigned. Use **Settings → Create shortcut** to add a desktop icon.
-2. Try **Clean a list**, **Compare text** or **Format JSON** right away. For chat, run [Ollama](https://ollama.com/) with a local chat model. Select the model in the top bar. Quillnory can also start an installed Ollama engine from its standard Windows locations.
-3. Send the following correction and review it before saving.
+1. Extract the **entire ZIP** into a new folder. Close any older copy, then open **Quillnory.exe**. This portable beta is unsigned. Use **Settings → Create shortcut** for a desktop icon.
+2. Select **Routines → Find marked tasks → Try example → Find tasks**. This works without an account, model or API key.
+3. Check off a task and open its line number. Start a new chat and use **Resume** to return to the list.
+
+For AI replies, open [Ollama](https://ollama.com/) with a local chat model installed. In the top bar, choose **Local chat setup → Check connection**. The app can start an installed Ollama engine in its standard Windows locations. No model weights are bundled.
+
+## What you can do
+
+| You have | Try | What you get |
+| --- | --- | --- |
+| Meeting notes | **Action list** | Tasks with owners and dates where the notes mention them. Edit a task or restore the original wording. |
+| A chapter or handout | **Study cards → Practice** | Answer first, reveal the answer, then choose **Got it** or **Review again**. [See a card](docs/practice.png). |
+| Several documents | **Source brief** | Key points with links to the lines behind them. Review **Copy with quotes** before copying. |
+| Two file versions | **Compare → Compare lines** | An offline line-by-line comparison. **Draft question** prepares a question for your local model. |
+| A recurring job | **Save routine** | Keep the instructions and format. **Use again** starts with fresh inputs. |
+| A tricky question | **Think** or **Think again** | Give a supported model more time for one reply or the current chat. Press **Esc** to stop. |
+
+Try typing `=0.1+0.2` in a blank chat. The calculator works locally, as do list cleanup, text comparison, JSON formatting, full-text document search and marked checklists. To import flashcards without a model, paste one `question :: answer` pair per line into **Local tools → Import study cards**.
+
+Press **Ctrl + /** to search actions, **Ctrl + J** for routines, **Ctrl + K** for chat search or **Ctrl + M** for memory.
+
+## Teach a preference
+
+Send this in a regular chat and review it before saving.
 
 > Correction for club update: Use two short lines. Start the first with “Done |” and the second with “Next |”.
 
-Open a new chat and type “Write a club update. We printed the posters. Tomorrow we'll invite the teams.” You can inspect the matched preference, edit or disable it, or undo an edit under **Memory**.
+Open a new chat and type “Write a club update. We printed the posters. Tomorrow we will invite the teams.” Inspect the matched preference, change its topic, disable it or undo an edit under **Memory**. [Watch the memory example from the first beta](docs/walkthrough.gif).
 
-## Check a quotation
+## How source checks work
 
-Attach a UTF-8 text file or a PDF with selectable text. Select **Find**, type a phrase, and open a line number to read the surrounding passage. **Add to draft** inserts the quotation with its filename and line number. This search runs locally without a model.
+Choose up to six text, code or selectable-text PDF files. **Find** searches full local copies. For longer material, the model sees selected excerpts. A citation such as `B:L3` opens line 3 in the second file. File labels refer to that particular message.
 
-When you ask a model about a long document, it receives selected excerpts. Click a citation to check the local copy. PDF line numbers refer to extracted text. Scans need OCR first. File limits are 180,000 extracted characters and up to 100 pages or 15 MB per PDF.
+AI routines request an exact quotation for each item. Quillnory checks the quotation against the text sent to the model and omits unmatched items. If the whole response fails this check, it can retry once. Regular chat checks whether cited lines were supplied. **A matching quote or line cannot prove a claim.** Open the source and check important answers.
 
-## Privacy and controls
+Limits are 180,000 characters per source and 480,000 total. Pasted routine notes take one slot. PDFs can be up to 100 pages and 15 MB each. Scans need OCR. Line comparison accepts 1,000 lines and 50,000 characters per side.
 
-- Model requests go to Ollama at `127.0.0.1:11434`. Install a local model separately. The model picker filters cloud models. Use **Esc** to stop generation.
-- Chats, selected document text, saved prompts and memories live in `%LOCALAPPDATA%\Quillnory\library.sqlite`. The SQLite file is unencrypted and accessible to your Windows account.
-- Use **Temporary** to skip saved history and memory. The model can produce text. Choosing files, copying, exporting chats and creating a shortcut are user actions.
-- Generated answers can be inaccurate. Verify citations and important claims against the source.
+## Your data
+
+- The public build sends model requests to Ollama at `127.0.0.1:11434`. Cloud models are filtered out. There is no subscription login, paid fallback or model-controlled shell.
+- Saved chats, attached text, progress, templates and memories are stored unencrypted in `%LOCALAPPDATA%\Quillnory\library.sqlite`. Anyone with access to your Windows account can read them. **Temporary** skips saved conversation history and memory.
+- Unsent drafts stay in the current window when switching saved chats. Closing the app clears them. Review names and quotations before copying or exporting. Never publish a profile or paste credentials.
 
 ## Build and test
 
-Use Windows x64 with x64 Node.js 24.12 or later and npm. From the project root run
+Use Windows x64, x64 Node.js 24.12 or newer and npm. In the project root, run
 
 ```powershell
-npm ci
-npm test
-npm start
+npm.cmd ci
+npm.cmd test
+npm.cmd run build
+npm.cmd run verify
 ```
 
-With Ollama and a local model running, `npm test -- --model` also checks a live arithmetic reply. Close Quillnory and run `npm run build` for a portable ZIP and SHA-256 checksum in `dist`. Run `npm run verify` to check the ZIP, compare the extracted app with the build inputs and run the offline tests inside the packaged runtime.
+Run `npm.cmd start` for development. With Ollama and a local model running, `npm.cmd test -- --model` adds a live arithmetic check. The offline verifier checks the archive, compares the packaged files, runs the tests in the shipped runtime and opens the desktop UI with an isolated test profile.
 
-To check a downloaded ZIP, open PowerShell in its folder and run the command below. Compare the result with the first 64 characters of the matching `.sha256` file on the release page. If they differ, discard the ZIP.
+To verify a download, run `Get-FileHash .\Quillnory-0.2.0-beta.1-windows-x64.zip -Algorithm SHA256` in its folder. Compare the result with the matching `.sha256` on the release page. Discard the ZIP if the hashes differ.
 
-```powershell
-Get-FileHash .\Quillnory-0.1.0-beta.1-windows-x64.zip -Algorithm SHA256
-```
+To test current code on GitHub, open [Windows beta](https://github.com/malekhamzawyluca-oss/Quillnory/actions/workflows/windows.yml), select **Run workflow**, choose **main** and start the run. **Re-run jobs** repeats the commit shown on that run. Published versions retain their original downloads.
 
-The desktop demo uses fictional club notes. To report a problem, include your Windows version and steps to reproduce it with sample content. Keep personal chats, files, account details and the SQLite database private.
+## Project and credits
 
-## License and acknowledgments
+Our goal is to compete with general-purpose assistants such as Hermes Agent on everyday Windows tasks, particularly repeat work with local documents. Quillnory is independent. The screenshots use fictional notes. When reporting a problem, include your Windows version and steps with sample data.
 
-Quillnory's source is under the [MIT license](LICENSE). The local model discovery and launch logic adapts an earlier [MIT-licensed Windows project](licenses/Kairo-MIT.txt). The portable distribution includes the Electron license and Chromium notices alongside the executable. Additional dependency, font and icon notices are in `resources/app/NOTICES.txt`. Ollama and model weights are separate downloads governed by their respective licenses
-this is hopefully hermes agent killer
+The source uses the [MIT license](LICENSE). Local model discovery and launch logic adapt an earlier [MIT-licensed Windows project](licenses/Kairo-MIT.txt). The portable distribution includes the Electron license and Chromium notices beside the executable. Additional dependency, font and icon notices are in `resources/app/NOTICES.txt`. Ollama and model weights have their own licenses.

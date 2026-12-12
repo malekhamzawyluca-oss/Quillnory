@@ -7,12 +7,16 @@
   <title>Quillnory</title>
   <link rel="icon" href="assets/mark.svg">
   <link rel="stylesheet" href="quillnory.css">
+  <link rel="stylesheet" href="desk.css">
   <script defer src="assets/icons.js"></script>
   <script defer src="assets/markdown.js"></script>
   <script defer src="art.js"></script>
   <script defer src="quillnory.js"></script>
+  <script defer src="calculator.js"></script>
+  <script defer src="evidence.js"></script>
   <script defer src="document-search.js"></script>
   <script defer src="source.js"></script>
+  <script defer src="workflows.js"></script>
   <script defer src="chat.js"></script>
   <script defer src="prompts.js"></script>
 </head>
@@ -23,6 +27,7 @@
     <nav>
       <button id="new" class="nav new"><i data-i="plus"></i>New chat<kbd>Ctrl N</kbd></button>
       <button id="search" class="nav"><i data-i="search"></i>Search chats<kbd>Ctrl K</kbd></button>
+      <button id="routines" class="nav"><i data-i="workflow"></i>Routines<kbd>Ctrl J</kbd></button>
       <button id="tools" class="nav"><i data-i="blocks"></i>Local tools</button>
       <button id="promptLibrary" class="nav"><i data-i="book-marked"></i>Prompt library</button>
       <button id="memories" class="nav"><i data-i="layers"></i>Memory<span id="ruleCount"></span></button>
@@ -41,6 +46,7 @@
       <button id="expand" class="icon" data-i="panel-left" title="Show sidebar (Ctrl+B)"></button>
       <button id="modelBtn" class="chip"><b class="dot"></b><span id="modelName">Local model</span><span id="modelSize"></span><i data-i="chevron-down"></i></button>
       <div class="spacer"></div>
+      <button id="commands" class="chip" title="Quick actions (Ctrl+/)"><i data-i="zap"></i><span>Actions</span><kbd>Ctrl /</kbd></button>
       <button id="temporary" class="chip" title="Start a temporary chat"><i data-i="message-circle-dashed"></i><span>Temporary</span></button>
       <button id="chatMenu" class="icon" data-i="ellipsis" title="Chat options" hidden></button>
       <div class="windowbar">
@@ -59,21 +65,25 @@
         <div id="composer">
           <div id="attachment" hidden></div>
           <textarea id="prompt" aria-label="Message Quillnory" rows="2" placeholder="Ask Quillnory anything…" maxlength="50000" spellcheck="false"></textarea>
+          <div id="formula" hidden></div>
+          <div id="suggestRoutine" hidden></div>
           <div id="inputBar">
-            <button id="attach" class="icon" data-i="paperclip" title="Attach a PDF, text or code file"></button>
+            <button id="attach" class="icon" data-i="paperclip" title="Attach up to six PDFs, text or code files"></button>
             <button id="quickTools" class="icon" data-i="blocks" title="Local tools"></button>
             <div class="sep"></div>
             <button id="style" class="chip"><i data-i="sliders-horizontal"></i><span>Balanced</span><i data-i="chevron-down"></i></button>
+            <button id="reason" class="chip" aria-pressed="false" aria-label="Think longer" title="Let a supported model spend longer on this reply" hidden><i data-i="lightbulb"></i><span>Think</span></button>
             <div class="spacer"></div>
             <button id="useMemory" class="chip" hidden></button>
             <button id="send" title="Send (Enter)" data-i="arrow-up"></button>
           </div>
         </div>
         <div id="suggestions">
-          <button id="study" class="idea"><span class="badge sky" data-i="file-text"></span><span>Study a file</span><i data-i="arrow-up-right"></i></button>
+          <button id="study" class="idea"><span class="badge sky" data-i="graduation-cap"></span><span>Study cards</span><i data-i="arrow-up-right"></i></button>
           <button id="cleanList" class="idea"><span class="badge mint" data-i="list-checks"></span><span>Clean a list</span><i data-i="arrow-up-right"></i></button>
-          <button id="code" class="idea"><span class="badge lilac" data-i="code-xml"></span><span>Review code</span><i data-i="arrow-up-right"></i></button>
+          <button id="actionList" class="idea"><span class="badge lilac" data-i="list-todo"></span><span>Action list</span><i data-i="arrow-up-right"></i></button>
         </div>
+        <div id="resume" hidden></div>
       </div>
       <div id="footnote"><i data-i="shield-check"></i><span>Runs locally on this PC</span></div>
     </section>
@@ -82,5 +92,5 @@
 <dialog id="modal" class="scroll" aria-labelledby="dialogTitle"></dialog>
 <div id="popover" class="scroll" hidden></div>
 <div id="toast" role="status" aria-live="polite" hidden></div>
-<input type="file" id="file" accept=".pdf,.txt,.md,.csv,.tsv,.log,.py,.js,.jsx,.ts,.tsx,.rs,.go,.java,.cpp,.cs,.c,.h,.json,.css,.html,.lua,.luau,.xml,.yaml,.yml,.sql,.toml" hidden>
+<input type="file" multiple id="file" accept=".pdf,.txt,.md,.csv,.tsv,.log,.py,.js,.jsx,.ts,.tsx,.rs,.go,.java,.cpp,.cs,.c,.h,.json,.css,.html,.lua,.luau,.xml,.yaml,.yml,.sql,.toml" hidden>
 </body></html>

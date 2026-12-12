@@ -49,7 +49,8 @@ try {
   fs.mkdirSync(appDest, { recursive: true });
   // Only the shipped application and public assets belong in the binary release.
   const appFiles = ['package.json','main.cjs','preload.cjs','core.cjs','tools.cjs',
-    'index.html','quillnory.css','quillnory.js','art.js','document-search.js','source.js','chat.js','prompts.js','NOTICES.txt'];
+    'index.html','quillnory.css','quillnory.js','art.js','document-search.js','source.js','chat.js','prompts.js','NOTICES.txt',
+    'context.cjs','calculator.js','evidence.js','routines.cjs','workflows.js','desk.css'];
   const assets = ['quillnory.ico','mark.svg','icons.js','dm.woff2','markdown.js',
     'pdf.mjs','pdf.worker.mjs','standard_fonts','cmaps'];
   for (const file of appFiles) fs.copyFileSync(path.join('app',file), path.join(appDest,file));
